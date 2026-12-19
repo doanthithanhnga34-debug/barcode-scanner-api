@@ -1,9 +1,6 @@
-import { Environment, envSchema } from "./env.schema.js";
+import { Environment, envSchema } from './env.schema.js';
 
-
-export function validateEnv(
-  config: Record<string, unknown>,
-): Environment {
+export function validateEnv(config: Record<string, unknown>): Environment {
   const result = envSchema.safeParse(config);
 
   if (!result.success) {
@@ -14,10 +11,7 @@ export function validateEnv(
     });
 
     throw new Error(
-      [
-        'Environment configuration validation failed:',
-        ...errors,
-      ].join('\n'),
+      ['Environment configuration validation failed:', ...errors].join('\n'),
     );
   }
 

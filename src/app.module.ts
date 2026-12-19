@@ -6,9 +6,11 @@ import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
 import { appConfig, env } from './config/index.js';
+import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
-export const { ObserveModule, ObserveInstrument } =
-  createObserveModule();
+import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js';
+import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
+export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
   imports: [
@@ -36,6 +38,16 @@ export const { ObserveModule, ObserveInstrument } =
 
   controllers: [AppController],
 
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_FILTER,
+      useClass: GlobalExceptionFilter,
+    },
+    {
+      provide: APP_INTERCEPTOR,
+      useClass: ResponseInterceptor,
+    },
+  ],
 })
 export class AppModule {}

@@ -1,29 +1,72 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
+import { Test, type TestingModule } from '@nestjs/testing';
+
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
 
-describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+import {
+  afterAll,
+  beforeAll,
+  describe,
+  expect,
+  it,
+} from 'vitest';
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
+import { AppModule } from '../src/app.module.js';
+import { setupApp } from '../src/setup-app.js';
+import { appConfig } from '../src/config/index.js';
+
+describe('Application (e2e)', () => {
+  let app: INestApplication;
+
+  const baseUrl = `/${appConfig.apiPrefix}`;
+
+  beforeAll(async () => {
+    const moduleFixture: TestingModule =
+      await Test.createTestingModule({
+        imports: [AppModule],
+      }).compile();
 
     app = moduleFixture.createNestApplication();
+
+    setupApp(app);
+
     await app.init();
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app.close();
   });
 
-  afterEach(async () => {
-    await app.close();
+  describe('GET root endpoint', () => {
+    it('should return a successful response', async () => {
+      const response = await request(app.getHttpServer())
+        .get(baseUrl)
+        .expect(200);
+
+      expect(response.body).toEqual({
+        success: true,
+        data: 'Hello World!',
+        timestamp: expect.any(String),
+      });
+    });
+  });
+
+  describe('Unknown endpoint', () => {
+    it('should return a standardized 404 response', async () => {
+      const path = `${baseUrl}/unknown-endpoint`;
+
+      const response = await request(app.getHttpServer())
+        .get(path)
+        .expect(404);
+
+      expect(response.body).toEqual({
+        success: false,
+        statusCode: 404,
+        code: 'NOT_FOUND',
+        message: expect.any(String),
+        path,
+        timestamp: expect.any(String),
+      });
+    });
   });
 });

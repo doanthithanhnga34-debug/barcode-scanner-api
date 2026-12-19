@@ -2,19 +2,20 @@ import { Logger } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 
 import { AppModule, ObserveInstrument } from './app.module.js';
-
 import { appConfig, env } from './config/index.js';
+import { setupApp } from './setup-app.js';
 
 async function bootstrap(): Promise<void> {
   const logger = new Logger('Bootstrap');
 
-  const app = await NestFactory.create(AppModule, {
-    ...(env.OBSERVE_ENABLED
+  const app = await NestFactory.create(
+    AppModule,
+    env.OBSERVE_ENABLED
       ? { instrument: ObserveInstrument }
-      : {}),
-  });
+      : {},
+  );
 
-  app.setGlobalPrefix(appConfig.apiPrefix);
+  setupApp(app);
 
   app.enableShutdownHooks();
 
