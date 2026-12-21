@@ -5,11 +5,13 @@ import { createObserveModule } from '@nestjs/observe';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
-import { appConfig, env } from './config/index.js';
+import { appConfig, env, googleSheetsConfig } from './config/index.js';
 import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
+import { GoogleSheetsModule } from './infra/google-sheets/google-sheets.module.js';
+
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
 @Module({
@@ -21,9 +23,11 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       load: [
         () => ({
           app: appConfig,
+          googleSheets: googleSheetsConfig,
         }),
       ],
     }),
+    GoogleSheetsModule,
 
     ...(env.OBSERVE_ENABLED
       ? [

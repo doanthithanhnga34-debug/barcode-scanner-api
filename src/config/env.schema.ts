@@ -18,6 +18,11 @@ export const envSchema = z
       .transform((value) => value === 'true'),
     OBSERVE_APP_KEY: z.string().trim().optional(),
     OBSERVE_APP_SECRET: z.string().trim().optional(),
+
+    // Google Authentication
+    GOOGLE_APPLICATION_CREDENTIALS: z.string().trim().optional(),
+    GOOGLE_DB_SPREADSHEET_ID: z.string().trim().optional(),
+    GOOGLE_OUTPUT_SPREADSHEET_ID: z.string().trim().optional(),
   })
   .superRefine((env, ctx) => {
     if (!env.OBSERVE_ENABLED) {
@@ -36,6 +41,23 @@ export const envSchema = z
         path: ['OBSERVE_APP_SECRET'],
         message: 'Required when OBSERVE_ENABLED=true',
       });
+    }
+    if (env.NODE_ENV === 'production') {
+      if (!env.GOOGLE_DB_SPREADSHEET_ID) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['GOOGLE_DB_SPREADSHEET_ID'],
+          message: 'Database spreadsheet ID is required',
+        });
+      }
+
+      if (!env.GOOGLE_OUTPUT_SPREADSHEET_ID) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['GOOGLE_OUTPUT_SPREADSHEET_ID'],
+          message: 'Output spreadsheet ID is required',
+        });
+      }
     }
   });
 

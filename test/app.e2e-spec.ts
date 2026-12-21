@@ -3,13 +3,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 
 import request from 'supertest';
 
-import {
-  afterAll,
-  beforeAll,
-  describe,
-  expect,
-  it,
-} from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { AppModule } from '../src/app.module.js';
 import { setupApp } from '../src/setup-app.js';
@@ -21,10 +15,9 @@ describe('Application (e2e)', () => {
   const baseUrl = `/${appConfig.apiPrefix}`;
 
   beforeAll(async () => {
-    const moduleFixture: TestingModule =
-      await Test.createTestingModule({
-        imports: [AppModule],
-      }).compile();
+    const moduleFixture: TestingModule = await Test.createTestingModule({
+      imports: [AppModule],
+    }).compile();
 
     app = moduleFixture.createNestApplication();
 
@@ -55,9 +48,7 @@ describe('Application (e2e)', () => {
     it('should return a standardized 404 response', async () => {
       const path = `${baseUrl}/unknown-endpoint`;
 
-      const response = await request(app.getHttpServer())
-        .get(path)
-        .expect(404);
+      const response = await request(app.getHttpServer()).get(path).expect(404);
 
       expect(response.body).toEqual({
         success: false,

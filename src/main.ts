@@ -10,9 +10,7 @@ async function bootstrap(): Promise<void> {
 
   const app = await NestFactory.create(
     AppModule,
-    env.OBSERVE_ENABLED
-      ? { instrument: ObserveInstrument }
-      : {},
+    env.OBSERVE_ENABLED ? { instrument: ObserveInstrument } : {},
   );
 
   setupApp(app);

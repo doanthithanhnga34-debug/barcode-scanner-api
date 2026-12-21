@@ -20,6 +20,8 @@ describe('validateEnv', () => {
         APP_NAME: 'barcode-scan-be',
         PORT: '8080',
         API_PREFIX: 'api/v2',
+        GOOGLE_DB_SPREADSHEET_ID: 'test-db-id',
+        GOOGLE_OUTPUT_SPREADSHEET_ID: 'test-output-id',
       });
 
       expect(env.NODE_ENV).toBe('production');

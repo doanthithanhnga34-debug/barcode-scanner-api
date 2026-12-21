@@ -27,7 +27,9 @@
     "check-types": "tsc --noEmit",
     "lint:fix": "oxlint --type-aware --fix src/ test/",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
-    "check": "pnpm check-types && pnpm lint && pnpm test && pnpm build"
+    "check": "pnpm check-types && pnpm lint && pnpm test && pnpm build",
+    "test:sheets": "tsx --env-file=.env src/tools/test-google-sheets.ts",
+    "benchmark:cache": "tsx --env-file=.env src/tools/benchmark-product-cache.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
@@ -35,6 +37,7 @@
     "@nestjs/core": "^12.0.1",
     "@nestjs/observe": "^0.3.0",
     "@nestjs/platform-express": "^12.0.1",
+    "googleapis": "^191.0.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "zod": "^4.6.7"
@@ -53,6 +56,7 @@
     "prettier": "^3.4.2",
     "source-map-support": "^0.5.21",
     "supertest": "^7.0.0",
+    "tsx": "^4.23.16",
     "typescript": "^6.0.2",
     "vite": "^8.0.0",
     "vitest": "^4.1.2"
