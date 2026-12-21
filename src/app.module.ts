@@ -11,6 +11,8 @@ import { APP_FILTER, APP_INTERCEPTOR } from '@nestjs/core';
 import { GlobalExceptionFilter } from './common/filters/global-exception.filter.js';
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { GoogleSheetsModule } from './infra/google-sheets/google-sheets.module.js';
+import { BranchesModule } from './modules/branches/branches.module.js';
+import { ProductsModule } from './modules/products/products.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,6 +30,8 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       ],
     }),
     GoogleSheetsModule,
+    BranchesModule,
+    ProductsModule,
 
     ...(env.OBSERVE_ENABLED
       ? [
