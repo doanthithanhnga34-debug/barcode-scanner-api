@@ -29,7 +29,10 @@
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "check": "pnpm check-types && pnpm lint && pnpm test && pnpm build",
     "test:sheets": "tsx --env-file=.env src/tools/test-google-sheets.ts",
-    "benchmark:cache": "tsx --env-file=.env src/tools/benchmark-product-cache.ts"
+    "benchmark:cache": "tsx --env-file=.env src/tools/benchmark-product-cache.ts",
+    "test:expiry": "tsx src/tools/test-expiration-policy.ts",
+    "test:stock": "tsx src/tools/test-stock-validation.ts",
+    "test:batch-write": "tsx --env-file=.env src/tools/test-batch-write.ts"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

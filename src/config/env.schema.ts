@@ -23,6 +23,7 @@ export const envSchema = z
     GOOGLE_APPLICATION_CREDENTIALS: z.string().trim().optional(),
     GOOGLE_DB_SPREADSHEET_ID: z.string().trim().optional(),
     GOOGLE_OUTPUT_SPREADSHEET_ID: z.string().trim().optional(),
+    GOOGLE_TEST_SPREADSHEET_ID: z.string().trim().optional(),
   })
   .superRefine((env, ctx) => {
     if (!env.OBSERVE_ENABLED) {

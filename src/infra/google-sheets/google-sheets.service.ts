@@ -6,6 +6,8 @@ import { GOOGLE_SHEETS_CLIENT } from './google-sheets.constants.js';
 
 import type {
   BatchGetValuesOptions,
+  BatchUpdateResult,
+  BatchUpdateValuesOptions,
   GetValuesOptions,
   SheetRangeResult,
   SheetValues,
@@ -75,5 +77,68 @@ export class GoogleSheetsService {
     );
 
     return result;
+  }
+  async batchUpdateValues({
+    spreadsheetId,
+    data,
+    valueInputOption = 'RAW',
+    dryRun = true,
+  }: BatchUpdateValuesOptions): Promise<BatchUpdateResult> {
+    const startTime = performance.now();
+
+    if (!spreadsheetId.trim()) {
+      throw new Error('Spreadsheet ID is required');
+    }
+
+    if (data.length === 0) {
+      return {
+        dryRun,
+        totalRanges: 0,
+        totalUpdatedCells: 0,
+        durationMs: 0,
+      };
+    }
+
+    if (dryRun) {
+      this.logger.log(`DRY RUN | batchUpdateValues | ranges=${data.length}`);
+
+      return {
+        dryRun: true,
+        totalRanges: data.length,
+        totalUpdatedCells: 0,
+        durationMs: Math.round(performance.now() - startTime),
+      };
+    }
+
+    const response = await this.sheets.spreadsheets.values.batchUpdate({
+      spreadsheetId,
+      requestBody: {
+        valueInputOption,
+        data: data.map((item) => ({
+          range: item.range,
+          values: item.values,
+        })),
+      },
+    });
+
+    const totalUpdatedCells = response.data.totalUpdatedCells ?? 0;
+
+    const durationMs = Math.round(performance.now() - startTime);
+
+    this.logger.log(
+      [
+        'batchUpdateValues',
+        `ranges=${data.length}`,
+        `updatedCells=${totalUpdatedCells}`,
+        `duration=${durationMs}ms`,
+      ].join(' | '),
+    );
+
+    return {
+      dryRun: false,
+      totalRanges: data.length,
+      totalUpdatedCells,
+      durationMs,
+    };
   }
 }
