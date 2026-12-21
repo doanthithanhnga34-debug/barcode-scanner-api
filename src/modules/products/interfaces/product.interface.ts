@@ -6,5 +6,3 @@ export interface Product {
 }
 
 export type ProductCatalog = Readonly<Record<string, Product>>;
-
-export type ShelfLifeMap = ReadonlyMap<string, number>;
