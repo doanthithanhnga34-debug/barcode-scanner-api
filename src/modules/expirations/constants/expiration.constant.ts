@@ -26,3 +26,11 @@ export const EXPIRATION_BATCH = {
 } as const;
 
 export type StockAction = (typeof STOCK_ACTION)[keyof typeof STOCK_ACTION];
+
+export const EXPIRATION_OUTPUT_COLUMN = {
+  BARCODE: 'A',
+  PRODUCT_NAME: 'B',
+  EXPIRY_DATE: 'C',
+  UPDATED_AT: 'H',
+  STOCK_QUANTITY: 'J',
+} as const;

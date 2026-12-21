@@ -104,7 +104,7 @@ async function bootstrap(): Promise<void> {
       },
       {
         range: `'${sheetName}'!J${targetRow}`,
-         values: [[stockQuantity ?? '']],
+        values: [[stockQuantity ?? '']],
       },
     ];
 
@@ -138,34 +138,27 @@ async function bootstrap(): Promise<void> {
         valueRenderOption: 'UNFORMATTED_VALUE',
       });
 
-     const verified = data.every((item, index) => {
-  const rangeResult = verify[index];
+      const verified = data.every((item, index) => {
+        const rangeResult = verify[index];
 
-  if (!rangeResult) {
-    return false;
-  }
+        if (!rangeResult) {
+          return false;
+        }
 
-  const expected = item.values[0]?.[0];
+        const expected = item.values[0]?.[0];
 
-  const received = rangeResult.values[0]?.[0];
+        const received = rangeResult.values[0]?.[0];
 
-  if (expected === '') {
-    return (
-      received === undefined ||
-      received === null ||
-      received === ''
-    );
-  }
+        if (expected === '') {
+          return received === undefined || received === null || received === '';
+        }
 
-  if (
-    typeof expected === 'number' &&
-    typeof received === 'number'
-  ) {
-    return Math.abs(expected - received) < 0.000001;
-  }
+        if (typeof expected === 'number' && typeof received === 'number') {
+          return Math.abs(expected - received) < 0.000001;
+        }
 
-  return expected === received;
-});
+        return expected === received;
+      });
 
       if (!verified) {
         throw new Error('Write verification failed');

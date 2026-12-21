@@ -32,7 +32,8 @@
     "benchmark:cache": "tsx --env-file=.env src/tools/benchmark-product-cache.ts",
     "test:expiry": "tsx src/tools/test-expiration-policy.ts",
     "test:stock": "tsx src/tools/test-stock-validation.ts",
-    "test:batch-write": "tsx --env-file=.env src/tools/test-batch-write.ts"
+    "test:batch-write": "tsx --env-file=.env src/tools/test-batch-write.ts",
+    "benchmark:output-index": "pnpm build && node --env-file=.env dist/tools/benchmark-output-index.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
