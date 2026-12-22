@@ -39,10 +39,22 @@ export interface ExpirationBatchWriteOptions {
 
 export interface ExpirationBatchWriteResult {
   readonly dryRun: boolean;
+
   readonly totalItems: number;
+
   readonly plannedUpdates: number;
+
   readonly plannedInserts: number;
+
   readonly totalRanges: number;
+
   readonly totalUpdatedCells: number;
+
+  readonly prepareDurationMs: number;
+
+  readonly mappingDurationMs: number;
+
+  readonly writeDurationMs: number;
+
   readonly durationMs: number;
 }

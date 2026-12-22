@@ -238,13 +238,21 @@ export class ExpirationsRepository {
       }
     }
 
+    const prepareStart = performance.now();
+
     const resolvedItems = await this.prepareWriteItems(
       spreadsheetId,
       sheetName,
       items,
     );
 
+    const prepareDurationMs = performance.now() - prepareStart;
+
+    const mappingStart = performance.now();
+
     const ranges = mapExpirationBatchRanges(sheetName, resolvedItems);
+
+    const mappingDurationMs = performance.now() - mappingStart;
 
     if (dryRun) {
       console.table(
@@ -286,6 +294,13 @@ export class ExpirationsRepository {
       plannedInserts: 0,
       totalRanges: ranges.length,
       totalUpdatedCells: result.totalUpdatedCells,
+
+      prepareDurationMs: Number(prepareDurationMs.toFixed(2)),
+
+      mappingDurationMs: Number(mappingDurationMs.toFixed(4)),
+
+      writeDurationMs: result.durationMs,
+
       durationMs,
     };
   }
