@@ -15,6 +15,6 @@ export interface ExpirationPolicyResult {
   readonly remainingDays: number;
   readonly remainingPercent: number | null;
   readonly status: ExpirationStatus;
-  readonly requiresStockQuantity: boolean | null;
+  readonly requiresStockQuantity: boolean;
   readonly stockAction: StockAction;
 }

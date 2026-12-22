@@ -1,6 +1,6 @@
 import { EXPIRATION_POLICY } from '../constants/expiration.constant.js';
 
-export function getCurrentVietnamDate(): string {
+export function getCurrentVietnamDate(now = new Date()): string {
   const formatter = new Intl.DateTimeFormat('en-CA', {
     timeZone: EXPIRATION_POLICY.TIME_ZONE,
     year: 'numeric',
@@ -8,7 +8,7 @@ export function getCurrentVietnamDate(): string {
     day: '2-digit',
   });
 
-  const parts = formatter.formatToParts(new Date());
+  const parts = formatter.formatToParts(now);
 
   const year = parts.find((part) => part.type === 'year')?.value;
 

@@ -12,6 +12,7 @@ import { GlobalExceptionFilter } from './common/filters/global-exception.filter.
 import { ResponseInterceptor } from './common/interceptors/response.interceptor.js';
 import { GoogleSheetsModule } from './infra/google-sheets/google-sheets.module.js';
 import { BranchesModule } from './modules/branches/branches.module.js';
+import { ExpirationsModule } from './modules/expirations/expirations.module.js';
 import { ProductsModule } from './modules/products/products.module.js';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -31,6 +32,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     GoogleSheetsModule,
     BranchesModule,
+    ExpirationsModule,
     ProductsModule,
 
     ...(env.OBSERVE_ENABLED

@@ -1,0 +1,756 @@
+{
+  "info": {
+    "name": "Barcode Scan API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1",
+      "type": "string"
+    },
+    {
+      "key": "branchId",
+      "value": "925719",
+      "type": "string"
+    },
+    {
+      "key": "barcode",
+      "value": "8809143459483",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Products",
+      "item": [
+        {
+          "name": "Get products",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/branches/{{branchId}}/products"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Get products\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  const product = result.data[pm.variables.get('barcode')];",
+                  "  pm.expect(product.shelfLifeDays).to.be.at.least(2);",
+                  "  pm.collectionVariables.set('life',String(product.shelfLifeDays));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 - Expiration Preview",
+      "item": [
+        {
+          "name": "NORMAL",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations/preview",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"NORMAL\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.data.barcode).to.equal(pm.variables.get('barcode'));",
+                  "  pm.expect(result.data.status).to.equal('NORMAL');",
+                  "  pm.expect(result.data.requiresStockQuantity).to.equal(false);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "NEAR_EXPIRY",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations/preview",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (Math.floor(life / 2))));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"NEAR_EXPIRY\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.data.barcode).to.equal(pm.variables.get('barcode'));",
+                  "  pm.expect(result.data.status).to.equal('NEAR_EXPIRY');",
+                  "  pm.expect(result.data.requiresStockQuantity).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EXPIRES_TODAY",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations/preview",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (0)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"EXPIRES_TODAY\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.data.barcode).to.equal(pm.variables.get('barcode'));",
+                  "  pm.expect(result.data.status).to.equal('EXPIRES_TODAY');",
+                  "  pm.expect(result.data.requiresStockQuantity).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "EXPIRED",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations/preview",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (-1)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"EXPIRED\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.data.barcode).to.equal(pm.variables.get('barcode'));",
+                  "  pm.expect(result.data.status).to.equal('EXPIRED');",
+                  "  pm.expect(result.data.requiresStockQuantity).to.equal(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 - Expiration Save",
+      "item": [
+        {
+          "name": "With stock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\",\n  \"stockQuantity\": 5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (0)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"With stock\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.data.barcode).to.equal(pm.variables.get('barcode'));",
+                  "  pm.expect(result.data.dryRun).to.equal(true);",
+                  "  pm.expect(result.data.status).to.equal('DRY_RUN_COMPLETED');",
+                  "  pm.expect(result.data.requestId).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Zero stock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\",\n  \"stockQuantity\": 0\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (0)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Zero stock\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.data.barcode).to.equal(pm.variables.get('barcode'));",
+                  "  pm.expect(result.data.dryRun).to.equal(true);",
+                  "  pm.expect(result.data.status).to.equal('DRY_RUN_COMPLETED');",
+                  "  pm.expect(result.data.requestId).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Without stock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Without stock\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(true);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.data.barcode).to.equal(pm.variables.get('barcode'));",
+                  "  pm.expect(result.data.dryRun).to.equal(true);",
+                  "  pm.expect(result.data.status).to.equal('DRY_RUN_COMPLETED');",
+                  "  pm.expect(result.data.requestId).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 - Validation Errors",
+      "item": [
+        {
+          "name": "Invalid date",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"2027-02-29\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid date\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(false);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.code).to.equal('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Invalid barcode",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \" \",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Invalid barcode\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(false);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.code).to.equal('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Negative stock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\",\n  \"stockQuantity\": -1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Negative stock\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(false);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.code).to.equal('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 - Business Errors",
+      "item": [
+        {
+          "name": "Missing required stock",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (0)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Missing required stock\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(false);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.code).to.equal('STOCK_QUANTITY_REQUIRED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unknown branch",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/999999/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Unknown branch\", function () {",
+                  "  pm.response.to.have.status(404);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(false);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.code).to.equal('BRANCH_NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06 - Spreadsheet Safety",
+      "item": [
+        {
+          "name": "Reject dryRun override",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\",\n  \"dryRun\": false\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reject dryRun override\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(false);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.code).to.equal('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reject spreadsheet override",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/branches/{{branchId}}/expirations",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"barcode\": \"{{barcode}}\",\n  \"expiryDate\": \"{{expiryDate}}\",\n  \"spreadsheetId\": \"forbidden\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const parts = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Ho_Chi_Minh',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date());",
+                  "const get = key => Number(parts.find(p => p.type === key).value);",
+                  "const life = Number(pm.collectionVariables.get('life')) || 100;",
+                  "const date = new Date(Date.UTC(get('year'),get('month')-1,get('day') + (life)));",
+                  "pm.variables.set('expiryDate',date.toISOString().slice(0,10));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Reject spreadsheet override\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const result = pm.response.json();",
+                  "  pm.expect(result.success).to.equal(false);",
+                  "  pm.expect(result.timestamp).to.be.a('string');",
+                  "  pm.expect(result.code).to.equal('VALIDATION_ERROR');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -37,7 +37,16 @@ export function evaluateExpirationPolicy({
     remainingPercent,
   };
 
-  // Sản phẩm đã hết hạn
+  // Missing shelf life takes precedence even on or after the expiry date.
+  if (remainingPercent === null) {
+    return {
+      ...baseResult,
+      status: EXPIRATION_STATUS.UNKNOWN,
+      requiresStockQuantity: false,
+      stockAction: STOCK_ACTION.CLEAR,
+    };
+  }
+
   if (remainingDays < 0) {
     return {
       ...baseResult,
@@ -47,7 +56,6 @@ export function evaluateExpirationPolicy({
     };
   }
 
-  // Sản phẩm hết hạn hôm nay
   if (remainingDays === 0) {
     return {
       ...baseResult,
@@ -57,17 +65,6 @@ export function evaluateExpirationPolicy({
     };
   }
 
-  // Chưa có dữ liệu vòng đời hợp lệ
-  if (remainingPercent === null) {
-    return {
-      ...baseResult,
-      status: EXPIRATION_STATUS.UNKNOWN,
-      requiresStockQuantity: null,
-      stockAction: STOCK_ACTION.UNDETERMINED,
-    };
-  }
-
-  // Sản phẩm còn dưới 50% vòng đời
   if (remainingPercent <= EXPIRATION_POLICY.NEAR_EXPIRY_THRESHOLD_PERCENT) {
     return {
       ...baseResult,
@@ -77,7 +74,6 @@ export function evaluateExpirationPolicy({
     };
   }
 
-  // Sản phẩm bình thường
   return {
     ...baseResult,
     status: EXPIRATION_STATUS.NORMAL,
